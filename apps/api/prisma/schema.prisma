@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
+enum ExtraType {
+  NONE
+  WIDE
+  NOBALL
+  BYE
+  LEGBYE
+}
+
+enum PredictionBucket {
+  RUNS_0_5
+  RUNS_6_10
+  RUNS_11_PLUS
+}
+
+enum PredictionStatus {
+  OPEN
+  LOCKED
+  SCORED
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  role         Role           @default(FAN)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  predictions  Prediction[]
+  messages     ChatMessage[]
+}
+
+model Match {
+  id          String         @id
+  teamA       String
+  teamB       String
+  venue       String
+  format      String
+  status      MatchStatus    @default(LIVE)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  counter     MatchCounter?
+  balls       Ball[]
+  predictions Prediction[]
+  messages    ChatMessage[]
+}
+
+/// One row per match. nextSeq is the sequence number assigned to the next delivery.
+model MatchCounter {
+  matchId String @id
+  nextSeq Int    @default(1)
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+}
+
+model Ball {
+  id         String    @id @default(cuid())
+  matchId    String
+  seq        Int
+  innings    Int
+  overNumber Int
+  ballInOver Int?
+  legal      Boolean
+  extraType  ExtraType
+  runsBat    Int
+  extras     Int
+  totalRuns  Int
+  wicket     Boolean   @default(false)
+  dismissal  String?
+  striker    String
+  nonStriker String
+  bowler     String
+  commentary String?
+  createdAt  DateTime  @default(now())
+  match      Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([matchId, innings, overNumber])
+}
+
+model Prediction {
+  id           String            @id @default(cuid())
+  userId       String
+  matchId      String
+  innings      Int
+  overNumber   Int
+  bucket       PredictionBucket
+  status       PredictionStatus  @default(OPEN)
+  points       Int               @default(0)
+  actualBucket PredictionBucket?
+  createdAt    DateTime          @default(now())
+  lockedAt     DateTime?
+  scoredAt     DateTime?
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match        Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, innings, overNumber])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  matchId   String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, userId, createdAt])
+}

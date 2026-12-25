@@ -1,0 +1,25 @@
+type Level = "info" | "error";
+
+function write(level: Level, message: string, meta?: Record<string, unknown>): void {
+  const entry = {
+    time: new Date().toISOString(),
+    level,
+    message,
+    ...meta,
+  };
+  const line = JSON.stringify(entry);
+  if (level === "error") {
+    console.error(line);
+    return;
+  }
+  console.log(line);
+}
+
+export const logger = {
+  info(message: string, meta?: Record<string, unknown>): void {
+    write("info", message, meta);
+  },
+  error(message: string, meta?: Record<string, unknown>): void {
+    write("error", message, meta);
+  },
+};

@@ -1,0 +1,12 @@
+process.env.NODE_ENV = "test";
+process.env.DATABASE_URL ??=
+  "postgresql://krikbuzz:krikbuzz@localhost:54329/krikbuzz?schema=public";
+process.env.JWT_SECRET ??= "test-jwt-secret-change-me";
+process.env.JWT_EXPIRES_IN ??= "7d";
+process.env.GEMINI_API_KEY ??= "";
+process.env.GEMINI_MODEL ??= "gemini-2.0-flash";
+process.env.PORT ??= "4000";
+process.env.CORS_ORIGIN ??= "http://localhost:3000";
+process.env.SIMULATION_INTERVAL_MS ??= "3000";
+process.env.ADMIN_EMAIL ??= "admin@krikbuzz.live";
+process.env.ADMIN_PASSWORD ??= "Admin12345";

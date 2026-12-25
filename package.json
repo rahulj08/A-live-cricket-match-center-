@@ -1,0 +1,22 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @krikbuzz/api",
+    "dev:web": "npm run dev -w @krikbuzz/web",
+    "typecheck": "npm run typecheck -w @krikbuzz/contracts && npm run typecheck -w @krikbuzz/api && npm run typecheck -w @krikbuzz/web",
+    "test": "npm run test -w @krikbuzz/api",
+    "test:db": "npm run test:db -w @krikbuzz/api",
+    "db:generate": "npm run db:generate -w @krikbuzz/api",
+    "db:migrate": "npm run db:migrate -w @krikbuzz/api",
+    "db:seed": "npm run db:seed -w @krikbuzz/api",
+    "db:deploy": "npm run db:deploy -w @krikbuzz/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
