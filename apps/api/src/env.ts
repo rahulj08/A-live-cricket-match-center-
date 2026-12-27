@@ -16,7 +16,10 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.string().email().default("admin@krikbuzz.live"),
   ADMIN_PASSWORD: z.string().min(8).default("Admin12345"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  REDIS_URL: z.string().default(""),
+  INSTANCE_ID: z.string().default(""),
 });
+
 
 export type Env = z.infer<typeof envSchema>;
 

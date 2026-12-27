@@ -38,6 +38,11 @@ enum PredictionStatus {
   SCORED
 }
 
+enum ChatModerationStatus {
+  APPROVED
+  REJECTED
+}
+
 model User {
   id           String         @id @default(cuid())
   email        String         @unique
@@ -117,13 +122,16 @@ model Prediction {
 }
 
 model ChatMessage {
-  id        String   @id @default(cuid())
-  matchId   String
-  userId    String
-  text      String
-  createdAt DateTime @default(now())
-  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id               String               @id @default(cuid())
+  matchId          String
+  userId           String
+  text             String
+  status           ChatModerationStatus @default(APPROVED)
+  moderationReason String?
+  createdAt        DateTime             @default(now())
+  match            Match                @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([matchId, userId, createdAt])
+  @@index([matchId, createdAt])
 }
